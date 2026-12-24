@@ -81,3 +81,35 @@ test('Req 5: computes daily roster summary KPIs accurately', () => {
     missingMemberIds: ['cara', 'dan']
   });
 });
+
+test('Spec 002 (Req 6): computes per-member blocker history across multiple days', () => {
+  const tracker = createStandupTracker();
+  const d1 = tracker.submitStandup({
+    memberId: 'alice',
+    date: '2026-12-23',
+    yesterday: 'Setup',
+    today: 'Auth',
+    blockerText: 'Missing OAuth client ID'
+  });
+  tracker.submitStandup({
+    memberId: 'alice',
+    date: '2026-12-24',
+    yesterday: 'Auth',
+    today: 'Deploy',
+    blockerText: 'Staging firewall rule'
+  });
+  tracker.resolveBlocker({
+    entryId: d1.id,
+    resolvedBy: 'lead-sara',
+    resolutionNote: 'Issued OAuth client ID'
+  });
+
+  assert.throws(() => tracker.getMemberBlockerHistory('   '), /INVALID_MEMBER_ID/);
+  assert.deepEqual(tracker.getMemberBlockerHistory('alice'), {
+    memberId: 'alice',
+    totalStandups: 2,
+    totalBlockers: 2,
+    openBlockers: 1,
+    resolvedBlockers: 1
+  });
+});

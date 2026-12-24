@@ -88,6 +88,25 @@ export function createStandupTracker() {
         openBlockersCount,
         missingMemberIds
       };
+    },
+
+    // Spec 002 (Req 6): Per-member blocker history summary for 1-on-1s
+    getMemberBlockerHistory(memberId) {
+      if (!memberId || typeof memberId !== 'string' || !memberId.trim()) {
+        throw new Error('INVALID_MEMBER_ID');
+      }
+      const normalized = memberId.trim();
+      const memberEntries = [...entries.values()].filter((e) => e.memberId === normalized);
+      const withBlockers = memberEntries.filter((e) => e.hasBlocker);
+      const resolvedBlockers = withBlockers.filter((e) => e.blockerResolved).length;
+
+      return {
+        memberId: normalized,
+        totalStandups: memberEntries.length,
+        totalBlockers: withBlockers.length,
+        openBlockers: withBlockers.length - resolvedBlockers,
+        resolvedBlockers
+      };
     }
   };
 }
