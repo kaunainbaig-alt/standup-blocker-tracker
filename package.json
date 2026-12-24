@@ -1,0 +1,11 @@
+{
+  "name": "standup-blocker-tracker",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Software Factory Tier-1 Starter (5 Requirements): Team Daily Standup & Blocker Tracker",
+  "scripts": {
+    "test": "node --test tests",
+    "review": "node scripts/review.mjs"
+  }
+}
