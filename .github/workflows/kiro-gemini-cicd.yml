@@ -1,0 +1,70 @@
+name: Kiro + Gemini Core Agent 4-Stage CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  stage-1-kiro-spec-and-tests:
+    name: "Stage 1: Kiro EARS Gate & Unit Tests"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify .kiro/ Specs, Hooks, Gemini MCP & @ears Traceability
+        run: npm run kiro:gate
+      - name: Run @ears REQ-1..8 & Gemini MCP stdio Tests
+        run: npm test
+      - name: Run Pure Domain Static Review Gate
+        run: npm run review
+
+  stage-2-gemini-core-pr-review:
+    name: "Stage 2: Gemini Core Agent PR Review"
+    needs: stage-1-kiro-spec-and-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run Gemini Core Agent Spec & Diff Audit
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-2.5-pro
+        run: npm run gemini:review
+
+  stage-3-staging-smoke:
+    name: "Stage 3: Ephemeral Staging HTTP Smoke"
+    needs: stage-2-gemini-core-pr-review
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Boot Staging Service & Verify End-to-End API
+        run: npm run smoke:staging
+
+  stage-4-production-release:
+    name: "Stage 4: Production Release Provenance"
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: stage-3-staging-smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Cut Production Release Manifest (v1.1.0)
+        run: npm run release:prod
+      - name: Upload Production Release Manifest Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-release-manifest
+          path: releases/v1.1.0.json

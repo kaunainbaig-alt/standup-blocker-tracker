@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Gemini Core Agent PR Reviewer & Checklist Builder",
+      "description": "Invokes the Gemini Core MCP reviewer on the active git diff, verifies all gates, and drafts the Pull Request body.",
+      "trigger": "UserPromptSubmit",
+      "matcher": "(prepare pr|review pr|gemini review)",
+      "action": {
+        "type": "agent",
+        "prompt": "Call the `gemini_pr_code_reviewer` MCP tool from `@gemini-core` to review the current git diff against `.kiro/specs/`, run `npm run ci:local`, and output a complete Pull Request summary formatted with `.github/PULL_REQUEST_TEMPLATE.md`."
+      },
+      "enabled": true
+    }
+  ]
+}

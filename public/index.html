@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Standup &amp; Blocker Tracker — Kiro + Gemini Core CI/CD Reference App</title>
+  <style>
+    :root {
+      --bg: #0c1222;
+      --panel: #141e36;
+      --panel-alt: #192645;
+      --border: #2a3c68;
+      --text: #eef4ff;
+      --muted: #98abd1;
+      --teal: #14b8a6;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --mono: Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 26px 48px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1260px; margin: 0 auto; display: grid; gap: 18px; }
+    header {
+      background: linear-gradient(135deg, #162344 0%, #11343b 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.18);
+      color: #5eead4;
+      border: 1px solid rgba(20, 184, 166, 0.45);
+    }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 13px 16px; }
+    .kpi .l { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .kpi .v { font-size: 1.45rem; font-weight: 700; font-family: var(--mono); margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: grid; gap: 12px; align-content: start; }
+    .entry { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 9px; padding: 12px; }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #0a1020;
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    button {
+      background: #0d9488;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.83rem;
+    }
+    button.sec { background: var(--panel-alt); border: 1px solid var(--border); }
+    .toast { font-family: var(--mono); font-size: 0.78rem; color: #86efac; min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <span class="badge" id="agentBadge">Core Agent: Gemini 2.5 Pro</span>
+          <span class="badge">Repo: kaunainbaig-alt/standup-blocker-tracker</span>
+        </div>
+        <h1 style="font-size:1.25rem;">Team Daily Standup &amp; Blocker Tracker</h1>
+      </div>
+      <a href="/workflow.html" style="text-decoration:none;"><button type="button">Open Kiro + Gemini CI/CD Workflow Chart &rarr;</button></a>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi"><div class="l">Standups Submitted (Today)</div><div class="v" id="kSub">0</div></div>
+      <div class="kpi"><div class="l">Open Active Blockers</div><div class="v" id="kBlk">0</div></div>
+      <div class="kpi"><div class="l">Missing From Roster</div><div class="v" id="kMis">-</div></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2 style="font-size:1rem;">Submit Daily Standup (EARS REQ-1 &amp; REQ-2)</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><label>Member ID</label><input id="fMember" value="cara" /></div>
+          <div><label>Date (YYYY-MM-DD)</label><input id="fDate" value="2026-12-31" /></div>
+        </div>
+        <div><label>Yesterday</label><input id="fYest" value="Reviewed Kiro EARS specs" /></div>
+        <div><label>Today</label><input id="fToday" value="Deploy staging container via GitHub Actions" /></div>
+        <div><label>Blocker (Optional)</label><input id="fBlock" placeholder="Leave blank if no blocker" value="Waiting on firewall port 4780 approval" /></div>
+        <button type="button" onclick="submitEntry()">Submit Standup</button>
+        <div class="toast" id="toast"></div>
+      </section>
+
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 style="font-size:1rem;">Standup Feed &amp; Blocker Triage (REQ-3 &amp; REQ-4)</h2>
+          <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+            <input type="checkbox" id="onlyOpen" style="width:auto;" onchange="refresh()" /> Open Blockers Only
+          </label>
+        </div>
+        <div id="feed" style="display:grid;gap:10px;"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    async function refresh() {
+      const date = document.getElementById('fDate').value || '2026-12-31';
+      const onlyOpen = document.getElementById('onlyOpen').checked;
+      const [rdy, list, sum] = await Promise.all([
+        fetch('/readyz').then((r) => r.json()),
+        fetch(`/api/standups?date=${encodeURIComponent(date)}&openBlockersOnly=${onlyOpen}`).then((r) => r.json()),
+        fetch(`/api/standups/summary?date=${encodeURIComponent(date)}`).then((r) => r.json())
+      ]);
+
+      document.getElementById('agentBadge').textContent = `Core Agent: ${rdy.coreAgent} (${rdy.geminiModel})`;
+      document.getElementById('kSub').textContent = sum.summary.submittedCount;
+      document.getElementById('kBlk').textContent = sum.summary.openBlockersCount;
+      document.getElementById('kMis').textContent = sum.summary.missingMemberIds.join(', ') || 'None!';
+
+      document.getElementById('feed').innerHTML = list.entries.map((e) => `
+        <div class="entry">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${e.id} · @${e.memberId} (${e.date})</strong>
+            <span class="badge">${e.hasBlocker ? (e.blockerResolved ? 'BLOCKER RESOLVED' : 'OPEN BLOCKER') : 'CLEAR'}</span>
+          </div>
+          <div style="font-size:0.83rem;margin-top:6px;color:var(--muted);">
+            <b>Yesterday:</b> ${e.yesterday}<br/>
+            <b>Today:</b> ${e.today}
+            ${e.hasBlocker ? `<br/><b style="color:#fcd34d;">Blocker:</b> ${e.blockerText}` : ''}
+            ${e.resolution ? `<br/><b style="color:#86efac;">Resolution (${e.resolution.resolvedBy}):</b> ${e.resolution.resolutionNote}` : ''}
+          </div>
+          ${e.hasBlocker && !e.blockerResolved ? `
+            <div style="margin-top:8px;">
+              <button class="sec" onclick="resolveBlk('${e.id}')">Resolve Blocker as Lead</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('') || '<div class="entry">No matching standups for this filter.</div>';
+    }
+
+    async function submitEntry() {
+      const toast = document.getElementById('toast');
+      const res = await fetch('/api/standups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          memberId: document.getElementById('fMember').value,
+          date: document.getElementById('fDate').value,
+          yesterday: document.getElementById('fYest').value,
+          today: document.getElementById('fToday').value,
+          blockerText: document.getElementById('fBlock').value
+        })
+      });
+      const data = await res.json();
+      toast.style.color = res.ok ? '#86efac' : '#fca5a5';
+      toast.textContent = res.ok ? `Submitted ${data.entry.id}` : data.error;
+      await refresh();
+    }
+
+    async function resolveBlk(id) {
+      await fetch(`/api/standups/${id}/resolve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resolvedBy: 'eng-lead', resolutionNote: 'Unblocked during standup' })
+      });
+      await refresh();
+    }
+
+    refresh();
+  </script>
+</body>
+</html>

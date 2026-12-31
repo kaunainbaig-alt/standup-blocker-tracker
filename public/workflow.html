@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kiro IDE + Gemini Core Agent — Standup &amp; Blocker Tracker CI/CD Workflow</title>
+  <style>
+    :root {
+      --bg: #edf2f7;
+      --card: #ffffff;
+      --card-alt: #f8fafc;
+      --navy: #142638;
+      --teal: #0d7666;
+      --blue: #1b5a96;
+      --purple: #5c34a6;
+      --indigo: #3730a3;
+      --amber: #b45f06;
+      --green: #107249;
+      --red: #b91c1c;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.5;
+      padding: 22px;
+    }
+    .container { max-width: 1420px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .hero {
+      background: linear-gradient(135deg, #142638 0%, #24194a 52%, #0e3d4d 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px 28px;
+      border-bottom: 5px solid var(--teal);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .hero h1 { font-size: 22.5px; }
+    .hero p { color: #cbd9ec; font-size: 13.5px; margin-top: 5px; max-width: 900px; }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: var(--teal); border-color: #5eead4; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel h2 { font-size: 17px; color: var(--navy); }
+    .rail { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+    @media (max-width: 1180px) { .rail { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 680px) { .rail { grid-template-columns: repeat(2, 1fr); } }
+    .rail-node {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      background: var(--card-alt);
+      cursor: pointer;
+    }
+    .rail-node .k { font-family: Consolas, monospace; font-size: 11px; font-weight: 700; }
+    .rail-node .t { font-weight: 700; font-size: 12.5px; color: var(--navy); margin-top: 2px; }
+    .rail-node .s { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    @media (max-width: 1080px) { .grid-3 { grid-template-columns: 1fr; } .grid-5 { grid-template-columns: repeat(2, 1fr); } }
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .step-head {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card-alt);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      color: #fff;
+    }
+    .cols-3 { display: grid; grid-template-columns: 0.95fr 1.25fr 1.15fr; gap: 14px; padding: 16px 20px; }
+    @media (max-width: 1040px) { .cols-3 { grid-template-columns: 1fr; } }
+    .box {
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .box h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+    pre {
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      line-height: 1.45;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .sim-btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .sim-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <div style="font-family:Consolas,monospace;font-size:12px;color:#5eead4;font-weight:700;margin-bottom:4px;">
+          GITHUB: kaunainbaig-alt/standup-blocker-tracker · KIRO IDE (v1.7.124) · GEMINI 2.5 PRO CORE AGENT
+        </div>
+        <h1>SMALL PROJECT SHOWCASE — KIRO + GEMINI CORE AGENT FROM PR TO PRODUCTION</h1>
+        <p>Using our Tier-1 starter repository (<strong>Standup &amp; Blocker Tracker</strong>) to demonstrate Kiro Steering, EARS Specs, Gemini MCP Core Agent, Save Hooks, and 4-Stage GitHub Actions CI/CD.</p>
+      </div>
+      <div class="nav-tabs">
+        <button class="nav-btn active" data-tab="all" type="button">Show Full Wall-Chart</button>
+        <button class="nav-btn" data-tab="repos" type="button">1. Our 5 GitHub Repos</button>
+        <button class="nav-btn" data-tab="steps" type="button">2. Steps 1–8 (Kiro &rarr; Prod)</button>
+        <button class="nav-btn" data-tab="sim" type="button">3. PR &amp; Gemini Gate Simulator</button>
+      </div>
+    </header>
+
+    <!-- 5 GITHUB REPOSITORIES CONTEXT -->
+    <section id="sec-repos" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2>1. Your 5 GitHub Repositories — Starting with Tier-1 Starter (`standup-blocker-tracker`)</h2>
+        <span class="badge" style="background:var(--teal);">Global ~/.kiro/agents/gemini-core.md Active for All 5!</span>
+      </div>
+      <div class="grid-5">
+        <div class="box" style="border-top:4px solid var(--teal);background:#ecfdf5;">
+          <h3 style="color:var(--teal);">SELECTED DEMO REPO (TIER 1)</h3>
+          <strong style="color:var(--navy);">standup-blocker-tracker</strong>
+          <p style="font-size:12px;color:var(--text);">Small 5-Req starter + Spec 04 (`REQ-9`) queued for live Kiro + Gemini demo.</p>
+        </div>
+        <div class="box" style="border-top:4px solid var(--blue);">
+          <h3 style="color:var(--blue);">TIER 2 · 12 REQS</h3>
+          <strong style="color:var(--navy);">it-asset-checkout-desk</strong>
+          <p style="font-size:12px;color:var(--muted);">IT Equipment &amp; Asset Checkout Desk</p>
+        </div>
+        <div class="box" style="border-top:4px solid var(--blue);">
+          <h3 style="color:var(--blue);">TIER 2 · 14 REQS</h3>
+          <strong style="color:var(--navy);">clinic-appointment-scheduler</strong>
+          <p style="font-size:12px;color:var(--muted);">Clinic Appointment &amp; Waitlist Scheduler</p>
+        </div>
+        <div class="box" style="border-top:4px solid var(--purple);">
+          <h3 style="color:var(--purple);">TIER 3 · 22 REQS</h3>
+          <strong style="color:var(--navy);">invoice-payout-platform</strong>
+          <p style="font-size:12px;color:var(--muted);">Multi-Tenant Invoice Approval &amp; Payouts</p>
+        </div>
+        <div class="box" style="border-top:4px solid var(--purple);">
+          <h3 style="color:var(--purple);">TIER 3 · 24 REQS</h3>
+          <strong style="color:var(--navy);">support-helpdesk-sla</strong>
+          <p style="font-size:12px;color:var(--muted);">Customer Support Helpdesk &amp; SLA Engine</p>
+        </div>
+      </div>
+      <div class="rail" id="rail"></div>
+    </section>
+
+    <!-- 8 DETAILED STEPS -->
+    <section id="sec-steps" style="display:flex;flex-direction:column;gap:16px;"></section>
+
+    <!-- SIMULATOR -->
+    <section id="sec-sim" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h2>3. Interactive Kiro Hook + Gemini Core Agent CI/CD Simulator</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="sim-btn active" data-sim="ok" type="button">1. Valid Spec 04 PR (Ships v1.1.0)</button>
+          <button class="sim-btn" data-sim="missing" type="button">2. Missing @ears REQ-9 Test</button>
+          <button class="sim-btn" data-sim="console" type="button">3. console.log / fetch() in Pure Domain</button>
+          <button class="sim-btn" data-sim="dup" type="button">4. Staging Smoke Catches 409 Regression</button>
+        </div>
+      </div>
+      <div class="grid-3" id="sim-cards"></div>
+    </section>
+  </div>
+
+  <script>
+    const STEPS = [
+      {
+        num: "STEP 1",
+        short: "Gemini Core Agent",
+        sub: ".kiro/agents/ + mcp.json",
+        title: "Step 1 — Kiro IDE Connects to Google Gemini 2.5 Pro as Core Agent",
+        color: "#5c34a6",
+        what: "Opening the repo in Kiro IDE loads `.kiro/agents/gemini-core.md` and starts our local `gemini-core` stdio MCP server (`scripts/gemini-mcp-server.mjs`).",
+        h1: "📄 .kiro/settings/mcp.json",
+        b1: "{\n  \"mcpServers\": {\n    \"gemini-core\": {\n      \"command\": \"node\",\n      \"args\": [\"scripts/gemini-mcp-server.mjs\"],\n      \"env\": { \"GEMINI_MODEL\": \"gemini-2.5-pro\" }\n    }\n  }\n}",
+        h2: "🧠 4 Gemini Tools Inside Kiro IDE",
+        b2: "• gemini_health_check\n• gemini_architect_spec (drafts EARS specs)\n• gemini_pr_code_reviewer (reviews git diff)\n• gemini_explain_lifecycle"
+      },
+      {
+        num: "STEP 2",
+        short: "Steering Rules",
+        sub: ".kiro/steering/*.md",
+        title: "Step 2 — Team Rules Auto-Loaded (inclusion: always)",
+        color: "#5c34a6",
+        what: "Kiro automatically injects `product.md`, `tech.md`, and `lifecycle-cicd.md` so every developer and Gemini prompt obeys pure domain & zero-dependency rules.",
+        h1: "📄 .kiro/steering/tech.md",
+        b1: "---\ninclusion: always\n---\n- Pure src/standupTracker.mjs (0 console.log, 0 I/O)\n- Hardened src/server.mjs (CSP, nosniff, DENY)\n- Every EARS REQ-* requires an @ears REQ-* test",
+        h2: "🎯 Zero Prompt Drift",
+        b2: "Rules are committed in Git. Nobody has to copy-paste coding guidelines into AI chat windows."
+      },
+      {
+        num: "STEP 3",
+        short: "EARS Spec 04",
+        sub: "requirements.md + tasks.md",
+        title: "Step 3 — Spec-First Feature Planning (.kiro/specs/04-blocker-escalation-demo/)",
+        color: "#1b5a96",
+        what: "Instead of jumping into code, we define Spec 04 (`REQ-9`): flag `needsEscalation: true` when a team member has 2+ unresolved blockers.",
+        h1: "📄 .kiro/specs/04-blocker-escalation-demo/requirements.md",
+        b1: "- **REQ-9:** WHEN `getMemberBlockerHistory(memberId)`\n  computes `openBlockers >= 2` THE SYSTEM SHALL\n  return `needsEscalation: true` (else `false`).",
+        h2: "📄 tasks.md (Ready to Click in Kiro!)",
+        b2: "- [ ] 1. Add needsEscalation: openBlockers >= 2\n         in src/standupTracker.mjs (REQ-9)\n- [ ] 2. Add @ears REQ-9 test & run ci:local"
+      },
+      {
+        num: "STEP 4",
+        short: "Click 'Start task'",
+        sub: "src/standupTracker.mjs",
+        title: "Step 4 — Developer Clicks 'Start task' in Kiro IDE",
+        color: "#3730a3",
+        what: "Kiro executes Task 1 & Task 2 on a feature branch (`feat/blocker-escalation`), adding 1 line to `src/standupTracker.mjs` and 1 `@ears REQ-9` test.",
+        h1: "📄 Diff in src/standupTracker.mjs",
+        b1: " return {\n   memberId: normalized,\n   totalStandups: memberEntries.length,\n   totalBlockers: withBlockers.length,\n   openBlockers,\n   resolvedBlockers,\n+  needsEscalation: openBlockers >= 2\n };",
+        h2: "📄 Diff in tests/standupTracker.test.mjs",
+        b2: "+test('@ears REQ-9 flags needsEscalation >= 2', () => {\n+  // submits 2 open blockers for alice\n+  assert.equal(\n+    tracker.getMemberBlockerHistory('alice').needsEscalation,\n+    true\n+  );\n+});"
+      },
+      {
+        num: "STEP 5",
+        short: "Save Hook Fires",
+        sub: ".kiro/hooks/*.json",
+        title: "Step 5 — PostFileSave Hook Validates Purity & Traceability Instantly",
+        color: "#b45f06",
+        what: "Saving `src/standupTracker.mjs` automatically runs `.kiro/hooks/on-save-quality-gate.json` inside Kiro IDE in < 0.5 seconds.",
+        h1: "📄 .kiro/hooks/on-save-quality-gate.json",
+        b1: "{\n  \"version\": \"v1\",\n  \"hooks\": [{\n    \"name\": \"Kiro Quality & EARS Gate on Save\",\n    \"trigger\": \"PostFileSave\",\n    \"matcher\": \"^src/.*\\\\.mjs$\",\n    \"action\": { \"type\": \"command\",\n      \"command\": \"npm run kiro:gate && npm test && npm run review\" }\n  }]\n}",
+        h2: "⚡ Local Output Before Git Commit",
+        b2: "✔ Kiro + Gemini Gate PASS: 9/9 EARS REQs traced\n✔ Unit Tests: 6/6 green\n✔ Review Gate PASS: 0 findings"
+      },
+      {
+        num: "STEP 6",
+        short: "GitHub PR & Job 1–2",
+        sub: "Kiro Gate + Gemini Review",
+        title: "Step 6 — Open GitHub Pull Request -> Jobs 1 & 2 Run Automatically",
+        color: "#0d7666",
+        what: "Pushing the branch and opening a PR on `kaunainbaig-alt/standup-blocker-tracker` triggers `.github/workflows/kiro-gemini-cicd.yml`.",
+        h1: "⚙️ GitHub Actions Job 1 & Job 2",
+        b1: "Job 1 (stage-1-kiro-spec-and-tests):\n  npm run kiro:gate && npm test && npm run review\n\nJob 2 (stage-2-gemini-core-pr-review):\n  GEMINI_MODEL=gemini-2.5-pro npm run gemini:review",
+        h2: "📝 Gemini PR Report in Actions Summary",
+        b2: "Writes structured Markdown review to $GITHUB_STEP_SUMMARY verifying EARS compliance, domain purity, and HTTP CSP headers!"
+      },
+      {
+        num: "STEP 7",
+        short: "Job 3: Staging Smoke",
+        sub: "npm run smoke:staging",
+        title: "Step 7 — Job 3 Boots Ephemeral Staging Server & Runs HTTP Smoke Drill",
+        color: "#0d7666",
+        what: "Before allowing release, Job 3 starts `src/server.mjs` and tests `/readyz`, `POST /api/standups`, `409` duplicate guard, and blocker resolution over live HTTP.",
+        h1: "📄 scripts/staging-smoke.mjs",
+        b1: "✔ [1/4] /readyz green (coreAgent=gemini-core)\n✔ [2/4] Standup creation (201) & duplicate (409)\n✔ [3/4] Non-destructive blocker resolution (200)\n✔ [4/4] Member blocker history verified",
+        h2: "🛡️ Pre-Production Confidence",
+        b2: "Proves HTTP status codes, JSON parsing, and security headers work end-to-end—not just unit mocks."
+      },
+      {
+        num: "STEP 8",
+        short: "Job 4: Prod Release",
+        sub: "releases/v1.1.0.json",
+        title: "Step 8 — Merge PR to main -> Job 4 Cuts Production Release Artifact",
+        color: "#107249",
+        what: "Merging the approved PR into `main` triggers Job 4 (`stage-4-production-release`), sealing `releases/v1.1.0.json` with SHA-256 spec hashes.",
+        h1: "📄 releases/v1.1.0.json",
+        b1: "{\n  \"version\": \"v1.1.0\",\n  \"repository\": \"kaunainbaig-alt/standup-blocker-tracker\",\n  \"coreAgent\": \"gemini-core\",\n  \"geminiModel\": \"gemini-2.5-pro\",\n  \"verifiedEarsRequirements\": [\"REQ-1\"..\"REQ-9\"]\n}",
+        h2: "🚀 Production Ready",
+        b2: "Uploaded as an immutable GitHub Actions release artifact + ready for `docker build` (`HEALTHCHECK /readyz`)."
+      }
+    ];
+
+    document.getElementById('rail').innerHTML = STEPS.map((s, i) => `
+      <div class="rail-node" style="border-top:4px solid ${s.color};" onclick="document.getElementById('st-${i}').scrollIntoView({behavior:'smooth'})">
+        <div class="k" style="color:${s.color};">${s.num}</div>
+        <div class="t">${s.short}</div>
+        <div class="s">${s.sub}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('sec-steps').innerHTML = STEPS.map((s, i) => `
+      <article class="step-card" id="st-${i}">
+        <div class="step-head">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="badge" style="background:${s.color};">${s.num}</span>
+            <strong style="font-size:15.5px;color:var(--navy);">${s.title}</strong>
+          </div>
+          <span style="font-family:Consolas,monospace;font-size:12px;color:var(--muted);">${s.sub}</span>
+        </div>
+        <div class="cols-3">
+          <div class="box"><h3 style="color:${s.color};">How It Works</h3><p style="font-size:13px;">${s.what}</p></div>
+          <div class="box"><h3 style="color:var(--navy);">${s.h1}</h3><pre>${s.b1}</pre></div>
+          <div class="box"><h3 style="color:#107249;">${s.h2}</h3><pre style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;">${s.b2}</pre></div>
+        </div>
+      </article>
+    `).join('');
+
+    const SIMS = {
+      ok: {
+        col: "#107249",
+        verdict: "✔ ALL 4 GITHUB ACTIONS JOBS GREEN -> PROD v1.1.0",
+        c1: "Tasks [x] complete in Spec 04 + pure code in src/standupTracker.mjs + @ears REQ-9 test added.",
+        c2: "Stage 1 (Kiro Gate): PASS\nStage 2 (Gemini Core Review): APPROVED\nStage 3 (Staging Smoke): PASS\nStage 4 (Prod Release): releases/v1.1.0.json uploaded",
+        c3: "Full traceability from EARS requirement to production artifact."
+      },
+      missing: {
+        col: "#b91c1c",
+        verdict: "✖ BLOCKED AT STAGE 1 — MISSING @ears REQ-9 TEST",
+        c1: "Developer checked off [x] tasks in Spec 04 without adding `@ears REQ-9` in `tests/standupTracker.test.mjs`.",
+        c2: "Kiro + Gemini Gate FAILED:\n - Completed spec 04-blocker-escalation-demo requirement REQ-9 is missing \"@ears REQ-9\" test.",
+        c3: "Untested features cannot merge into main."
+      },
+      console: {
+        col: "#b91c1c",
+        verdict: "✖ BLOCKED IMMEDIATELY ON SAVE BY KIRO HOOK",
+        c1: "Developer added `console.log(entries)` or `fetch()` inside `src/standupTracker.mjs`.",
+        c2: "[PostFileSave Hook -> npm run review]\nReview Gate FAILED:\n - src/standupTracker.mjs: console.log forbidden",
+        c3: "Caught on the laptop in 0.2s before code is even committed."
+      },
+      dup: {
+        col: "#b45f06",
+        verdict: "✖ HALTED AT STAGE 3 STAGING SMOKE",
+        c1: "HTTP server accidentally mapped `DUPLICATE_STANDUP` to HTTP 500 instead of 409 Conflict.",
+        c2: "Stage 3 (smoke:staging):\nAssertionError: Expected status 409, got 500",
+        c3: "Production deploy job (`stage-4`) is automatically skipped."
+      }
+    };
+
+    function drawSim(k) {
+      document.querySelectorAll('[data-sim]').forEach((b) => b.classList.toggle('active', b.dataset.sim === k));
+      const s = SIMS[k];
+      document.getElementById('sim-cards').innerHTML = `
+        <div class="box"><h3 style="color:var(--navy);">1. Developer Change</h3><pre>${s.c1}</pre></div>
+        <div class="box"><h3 style="color:var(--purple);">2. Kiro Hook &amp; CI/CD Output</h3><pre>${s.c2}</pre></div>
+        <div class="box" style="border-left:5px solid ${s.col};"><h3 style="color:${s.col};">3. Pipeline Verdict</h3><strong style="color:${s.col};">${s.verdict}</strong><p style="font-size:12.5px;margin-top:4px;">${s.c3}</p></div>
+      `;
+    }
+    document.querySelectorAll('[data-sim]').forEach((b) => b.addEventListener('click', () => drawSim(b.dataset.sim)));
+    drawSim('ok');
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        for (const [k, id] of Object.entries({ repos: 'sec-repos', steps: 'sec-steps', sim: 'sec-sim' })) {
+          document.getElementById(id).classList.toggle('hidden', tab !== 'all' && tab !== k);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

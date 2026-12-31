@@ -1,0 +1,45 @@
+{
+  "version": "v1.1.0",
+  "repository": "kaunainbaig-alt/standup-blocker-tracker",
+  "coreAgent": "gemini-core",
+  "geminiModel": "gemini-2.5-pro",
+  "releasedAt": "2026-12-31T09:39:14.299Z",
+  "verifiedEarsRequirements": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+  ],
+  "shippedSpecs": [
+    {
+      "spec": "01-daily-standup-core",
+      "requirementsSha256": "f6d92ece6c5cc0bb5c57efccd5878a22830b880bf22aab2a6e5be61b5d2484e6",
+      "earsRequirements": [
+        "REQ-1",
+        "REQ-2",
+        "REQ-3",
+        "REQ-4",
+        "REQ-5"
+      ]
+    },
+    {
+      "spec": "02-member-blocker-history",
+      "requirementsSha256": "633e1c12762a79229f6427f9438d75005ea7b4beed4418eafa9aa546dff43467",
+      "earsRequirements": [
+        "REQ-6"
+      ]
+    },
+    {
+      "spec": "03-production-http-service",
+      "requirementsSha256": "7751f254a9e556738c4e7c3256cacb825c86414780d40f7ddf1cb654b772ba26",
+      "earsRequirements": [
+        "REQ-7",
+        "REQ-8"
+      ]
+    }
+  ]
+}
