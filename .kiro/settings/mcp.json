@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "gemini-core": {
+      "command": "node",
+      "args": ["scripts/gemini-mcp-server.mjs"],
+      "env": {
+        "GEMINI_API_KEY": "${GEMINI_API_KEY}",
+        "GEMINI_MODEL": "gemini-2.5-pro"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "gemini_health_check",
+        "gemini_architect_spec",
+        "gemini_pr_code_reviewer",
+        "gemini_explain_lifecycle"
+      ]
+    }
+  }
+}

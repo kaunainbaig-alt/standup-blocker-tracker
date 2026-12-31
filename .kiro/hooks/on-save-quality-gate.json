@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Kiro Quality & EARS Gate on Save",
+      "description": "Automatically validates .kiro/ EARS test traceability, pure domain rules, and unit tests every time src/*.mjs is saved.",
+      "trigger": "PostFileSave",
+      "matcher": "^src/.*\\.mjs$",
+      "action": {
+        "type": "command",
+        "command": "npm run kiro:gate && npm test && npm run review"
+      },
+      "enabled": true
+    }
+  ]
+}

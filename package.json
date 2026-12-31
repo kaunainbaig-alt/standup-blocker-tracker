@@ -1,11 +1,21 @@
 {
   "name": "standup-blocker-tracker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": false,
   "type": "module",
-  "description": "Software Factory Tier-1 Starter (5 Requirements): Team Daily Standup & Blocker Tracker",
+  "description": "Software Factory Tier-1 Starter: Team Daily Standup & Blocker Tracker powered by Kiro IDE, Gemini Core Agent (MCP), and 4-Stage GitHub Actions CI/CD.",
   "scripts": {
-    "test": "node --test tests",
-    "review": "node scripts/review.mjs"
+    "start": "node src/server.mjs",
+    "test": "node --test",
+    "review": "node scripts/review.mjs",
+    "kiro:gate": "node scripts/kiro-pr-gate.mjs",
+    "gemini:status": "node scripts/gemini-agent.mjs status",
+    "gemini:review": "node scripts/gemini-agent.mjs ci-review",
+    "smoke:staging": "node scripts/staging-smoke.mjs",
+    "release:prod": "node scripts/cut-release.mjs v1.1.0",
+    "ci:local": "node scripts/kiro-pr-gate.mjs && node --test && node scripts/review.mjs && node scripts/gemini-agent.mjs ci-review && node scripts/staging-smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   }
 }
